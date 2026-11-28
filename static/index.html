@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0c1c29">
+  <meta name="description" content="从变更字段追踪下游依赖，复核受影响数据表、指标、看板和负责人。">
+  <title>数据血缘影响台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip" href="#graph-title">跳到字段依赖</a>
+  <header class="mast">
+    <div class="shell mast-inner">
+      <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true"><b></b><b></b><b></b></span>数据血缘影响台</a>
+      <span class="mast-area">变更评审</span>
+      <div class="files">
+        <button type="button" class="button mast-button" id="pick-workspace">导入 JSON</button>
+        <button type="button" class="button mast-button" id="download-workspace" disabled>导出工作区</button>
+        <input id="import-workspace" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="main">
+    <div class="scenario-bar">
+      <nav class="case-switch" aria-label="样例变更" id="case-switch">
+        <button type="button" id="case-drop" data-case="drop" aria-pressed="true">金额字段退役</button>
+        <button type="button" id="case-unused" data-case="unused" aria-pressed="false">清理闲置字段</button>
+        <button type="button" id="case-type" data-case="type" aria-pressed="false">变更字段类型</button>
+      </nav>
+      <span class="catalog" id="catalog-name"></span>
+    </div>
+    <section class="overview" aria-labelledby="proposal-title">
+      <div class="proposal">
+        <div class="proposal-context"><span class="proposal-origin" id="workspace-origin">合成样例</span><span id="change-operation" class="change-operation"></span></div>
+        <h1 id="proposal-title">变更影响评审</h1>
+        <p id="change-fields" class="proposal-fields"></p>
+      </div>
+      <div class="review" id="review" data-status="blocked" aria-live="polite">
+        <div class="review-line"><span class="review-label">评审结论</span><strong class="review-status" id="review-status"></strong></div>
+        <dl class="metrics">
+          <div><dt>受影响资产</dt><dd id="impact-total">—</dd></div>
+          <div><dt>受影响字段</dt><dd id="field-total">—</dd></div>
+          <div><dt>直接下游资产</dt><dd id="direct-total">—</dd></div>
+        </dl>
+        <p id="review-note" class="review-note"></p>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <div><h2 id="graph-title" tabindex="-1">字段依赖</h2><p>选择资产，查看字段、依赖路径和负责人。</p></div>
+      <button type="button" class="button report-button" id="download-report" disabled>导出影响报告 <span aria-hidden="true">↓</span></button>
+    </div>
+    <p id="notice" class="notice" role="status" hidden></p>
+
+    <div class="workspace">
+      <section class="diagram" aria-label="字段依赖图">
+        <div class="diagram-toolbar">
+          <div class="graph-switch" role="group" aria-label="图谱范围">
+            <button type="button" id="graph-impact" aria-pressed="true">只看影响</button>
+            <button type="button" id="graph-all" aria-pressed="false">完整血缘</button>
+          </div>
+          <div class="graph-legend" aria-label="图例"><span><i class="value-line"></i>值依赖</span><span><i class="condition-line"></i>条件依赖</span></div>
+        </div>
+        <div class="graph-scroll" id="graph-scroll" tabindex="0" aria-label="按影响距离浏览资产">
+          <div id="graph" class="graph" aria-label="血缘资产"><canvas id="graph-links" aria-hidden="true"></canvas><div id="graph-lanes" class="graph-lanes"></div></div>
+        </div>
+        <p id="graph-note" class="graph-note"></p>
+      </section>
+
+      <section id="inspector" class="inspector" aria-labelledby="selected-asset">
+        <div class="inspector-head">
+          <div class="asset-kicker"><span id="asset-kind"></span><span id="asset-status" class="asset-status"></span></div>
+          <h2 id="selected-asset" tabindex="-1">资产详情</h2>
+          <p id="asset-ref" class="asset-ref"></p>
+          <dl class="asset-owner"><dt>负责人</dt><dd id="asset-owner"></dd></dl>
+          <p id="asset-description" class="asset-description"></p>
+        </div>
+        <div class="inspector-body">
+          <h3 id="field-heading">关联字段</h3>
+          <div class="field-switch" id="asset-fields" role="group" aria-labelledby="field-heading"></div>
+          <p class="field-detail" id="field-detail"></p>
+          <div class="path-heading"><h3 id="path-heading">影响证据</h3><span id="path-count"></span></div>
+          <div id="path-list" class="path-list" aria-labelledby="path-heading"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="affected" aria-labelledby="affected-title">
+      <div class="affected-header"><h2 id="affected-title">受影响清单</h2><p id="affected-count"></p></div>
+      <div id="impact-list" class="impact-list"></div>
+      <button type="button" id="more-impacts" class="button more-impacts" hidden>显示更多资产</button>
+    </section>
+    <footer class="foot">在当前浏览器内分析导入的元数据，可导出报告供复核。</footer>
+  </main>
+  <noscript><p class="shell">请启用 JavaScript，在当前页面计算字段影响范围。</p></noscript>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
